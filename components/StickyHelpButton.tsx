@@ -2,7 +2,7 @@
 
 import { HelpCircle } from 'lucide-react';
 import { useState } from 'react';
-import { useAccessibility } from '@/context/AccessibilityContext';
+import { useAccessibility } from '../src/context/AccessibilityContext';
 
 export function StickyHelpButton() {
   const [isOpen, setIsOpen] = useState(false);

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Video, Mic, Volume2, Calendar, X, Check, AlertTriangle } from 'lucide-react';
 import { transitions } from '@/utils/transitions';
-import { FocusTrap } from './FocusTrap';
+import FocusTrap from 'focus-trap-react';
 
 interface JoinSessionModalProps {
   session: {
@@ -71,7 +71,9 @@ export function JoinSessionModal({ session, onClose, onJoin }: JoinSessionModalP
   };
 
   return (
-    <FocusTrap isActive={true} onEscape={onClose}>
+<FocusTrap
+      active={true}
+      focusTrapOptions={{ onDeactivate: onClose }}>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

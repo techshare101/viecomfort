@@ -24,7 +24,7 @@ import {
   announceStatus,
 } from '@/components/accessibility';
 import { transitions } from '@/utils/transitions';
-import { submitScamReport } from '@/utils/firebase';
+import { submitScamReport } from '@/lib/firebase/firebase';
 
 const securityAlerts = [
   {

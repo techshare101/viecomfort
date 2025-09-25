@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { transitions } from "@/utils/transitions";
-import { FocusTrap } from "../FocusTrap";
+import FocusTrap from 'focus-trap-react';
 
 interface AccessibleDialogProps {
   id: string;
@@ -52,7 +52,9 @@ export function AccessibleDialog({
   if (!isOpen) return null;
 
   return (
-    <FocusTrap isActive={isOpen} onEscape={onClose}>
+<FocusTrap
+      active={isOpen}
+      focusTrapOptions={{ onDeactivate: onClose }}>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Sun, Moon, Type } from 'lucide-react';
-import { useAccessibility } from '@/context/AccessibilityContext';
+import { useAccessibility } from '../src/context/AccessibilityContext';
 
 export function AccessibilityControls() {
   const { textSize, isHighContrast, setTextSize, toggleHighContrast } = useAccessibility();

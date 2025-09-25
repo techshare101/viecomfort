@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { AccessibilityProvider } from '@/context/AccessibilityContext';
-import { AccessibilityControls } from '@/components/AccessibilityControls';
-import { StickyHelpButton } from '@/components/StickyHelpButton';
+import { AccessibilityProvider } from '../../context/AccessibilityContext';
+import { AccessibilityControls } from '../../../components/AccessibilityControls';
+import { StickyHelpButton } from '../../../components/StickyHelpButton';
 import Link from "next/link";
 import { Home, ShieldCheck, GraduationCap, Phone, CreditCard, Settings } from "lucide-react";
 

@@ -1,124 +1,92 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
 interface VoiceContextType {
-  speak: (text: string, priority?: 'low' | 'medium' | 'high') => void;
-  setSpeechRate: (rate: number) => void;
-  toggleVoiceFeedback: () => void;
+  speak: (text: string, priority?: 'high' | 'low') => void;
   isVoiceFeedbackEnabled: boolean;
-  currentAnnouncement: string;
-}
-
-interface VoiceProviderProps {
-  children: React.ReactNode;
+  toggleVoiceFeedback: () => void;
+  setSpeechRate: (rate: number) => void;
 }
 
 const VoiceContext = createContext<VoiceContextType | undefined>(undefined);
 
-export function VoiceProvider({ children }: VoiceProviderProps) {
-  const [isEnabled, setIsEnabled] = useState(true);
-  const [speechRate, setSpeechRate] = useState(0.9); // Slightly slower default rate
-  const [currentAnnouncement, setCurrentAnnouncement] = useState('');
-  const [queue, setQueue] = useState<{ text: string; priority: string }[]>([]);
+export function VoiceProvider({ children }: { children: React.ReactNode }) {
+  const [isVoiceFeedbackEnabled, setIsVoiceFeedbackEnabled] = useState(false);
+  const [speechRate, setSpeechRate] = useState(1);
+  const [speechQueue, setSpeechQueue] = useState<{ text: string; priority: 'high' | 'low' }[]>([]);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Process the announcement queue
-  const processQueue = useCallback(() => {
-    if (queue.length > 0 && isEnabled) {
-      const { text, priority } = queue[0];
-      setCurrentAnnouncement(text);
+  const speak = (text: string, priority: 'high' | 'low' = 'low') => {
+    if (!isVoiceFeedbackEnabled) return;
 
+    setSpeechQueue(queue => {
+      // If priority is high, add to front of queue
+      if (priority === 'high') {
+        return [{ text, priority }, ...queue];
+      }
+      // Otherwise add to end
+      return [...queue, { text, priority }];
+    });
+  };
+
+  useEffect(() => {
+    if (!window.speechSynthesis) return;
+
+    const processQueue = () => {
+      if (speechQueue.length === 0 || isSpeaking) return;
+
+      const { text } = speechQueue[0];
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = speechRate;
 
-      // Adjust volume based on priority
-      switch (priority) {
-        case 'high':
-          utterance.volume = 1.0;
-          break;
-        case 'medium':
-          utterance.volume = 0.8;
-          break;
-        case 'low':
-          utterance.volume = 0.6;
-          break;
-      }
-
       utterance.onend = () => {
-        setQueue(prev => prev.slice(1));
-        setCurrentAnnouncement('');
-        if (queue.length > 1) {
-          setTimeout(processQueue, 500); // Small delay between announcements
-        }
+        setIsSpeaking(false);
+        setSpeechQueue(queue => queue.slice(1));
       };
 
+      utterance.onerror = () => {
+        setIsSpeaking(false);
+        setSpeechQueue(queue => queue.slice(1));
+      };
+
+      setIsSpeaking(true);
       window.speechSynthesis.speak(utterance);
+    };
+
+    processQueue();
+  }, [speechQueue, isSpeaking, speechRate]);
+
+  const toggleVoiceFeedback = () => {
+    setIsVoiceFeedbackEnabled(prev => !prev);
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
     }
-  }, [queue, isEnabled, speechRate]);
+    setSpeechQueue([]);
+    setIsSpeaking(false);
+  };
 
-  // Add announcement to queue
-  const speak = useCallback((text: string, priority: 'low' | 'medium' | 'high' = 'medium') => {
-    if (!isEnabled) return;
-
-    setQueue(prev => {
-      // For high priority, clear queue and speak immediately
-      if (priority === 'high') {
-        window.speechSynthesis.cancel();
-        return [{ text, priority }];
-      }
-
-      // For medium priority, add to front but after any high priority items
-      if (priority === 'medium') {
-        const highPriority = prev.filter(item => item.priority === 'high');
-        const rest = prev.filter(item => item.priority !== 'high');
-        return [...highPriority, { text, priority }, ...rest];
-      }
-
-      // For low priority, add to end
-      return [...prev, { text, priority }];
-    });
-
-    if (queue.length === 0) {
-      processQueue();
+  // Load user preference from localStorage on mount
+  useEffect(() => {
+    const storedPreference = localStorage.getItem('voiceFeedbackEnabled');
+    if (storedPreference !== null) {
+      setIsVoiceFeedbackEnabled(storedPreference === 'true');
     }
-  }, [isEnabled, queue, processQueue]);
+  }, []);
 
-  const toggleVoiceFeedback = useCallback(() => {
-    setIsEnabled(prev => !prev);
-    window.speechSynthesis.cancel(); // Cancel any ongoing speech
-    const message = !isEnabled ? 'Voice feedback enabled' : 'Voice feedback disabled';
-    if (!isEnabled) {
-      const utterance = new SpeechSynthesisUtterance(message);
-      window.speechSynthesis.speak(utterance);
-    }
-  }, [isEnabled]);
-
-  const updateSpeechRate = useCallback((rate: number) => {
-    setSpeechRate(rate);
-    speak('Voice speed updated', 'low');
-  }, [speak]);
+  // Save preference to localStorage when changed
+  useEffect(() => {
+    localStorage.setItem('voiceFeedbackEnabled', isVoiceFeedbackEnabled.toString());
+  }, [isVoiceFeedbackEnabled]);
 
   const value = {
     speak,
-    setSpeechRate: updateSpeechRate,
+    isVoiceFeedbackEnabled,
     toggleVoiceFeedback,
-    isVoiceFeedbackEnabled: isEnabled,
-    currentAnnouncement,
+    setSpeechRate,
   };
 
-  return (
-    <VoiceContext.Provider value={value}>
-      {children}
-      {/* Hidden live region for screen readers */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className="sr-only"
-      >
-        {currentAnnouncement}
-      </div>
-    </VoiceContext.Provider>
-  );
+  return <VoiceContext.Provider value={value}>{children}</VoiceContext.Provider>;
 }
 
 export function useVoice() {

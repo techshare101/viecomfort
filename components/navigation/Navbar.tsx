@@ -12,7 +12,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { speak } from '@/components/accessibility';
+import { speak } from '@/utils/accessibility';
 
 const navigationItems = [
   {
@@ -150,7 +150,6 @@ export function Navbar() {
         className={`${
           isMobileMenuOpen ? 'block' : 'hidden'
         } md:hidden`}
-        role="menu"
       >
         {navigationItems.map((item, index) => {
           const isActive = pathname === item.href;
@@ -201,8 +200,10 @@ export function Navbar() {
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => speak(`Navigating to ${item.name}. ${item.description}`)}
                 onMouseEnter={() => speak(item.description)}
-                onFocus={() => speak(item.description)}
-                onFocus={() => setFocusedIndex(index)}
+                onFocus={() => {
+                  speak(item.description);
+                  setFocusedIndex(index);
+                }}
                 title={item.description}
               >
                 <item.icon className="h-5 w-5" />

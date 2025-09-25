@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface FocusTrapProps {
   children: React.ReactNode;
-  isActive: boolean;
-  onEscape?: () => void;
+  active: boolean;
+  onDeactivate?: () => void;
 }
 
-export function FocusTrap({ children, isActive, onEscape }: FocusTrapProps) {
+export function FocusTrap({ children, active, onDeactivate }: FocusTrapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (isActive) {
+    if (active) {
       // Store the previously focused element
       previousFocusRef.current = document.activeElement as HTMLElement;
       
@@ -28,14 +28,14 @@ export function FocusTrap({ children, isActive, onEscape }: FocusTrapProps) {
       // Restore focus when trap is deactivated
       previousFocusRef.current.focus();
     }
-  }, [isActive]);
+  }, [active]);
 
   useEffect(() => {
-    if (!isActive) return;
+    if (!active) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && onEscape) {
-        onEscape();
+      if (event.key === 'Escape' && onDeactivate) {
+        onDeactivate();
         return;
       }
 
@@ -68,7 +68,7 @@ export function FocusTrap({ children, isActive, onEscape }: FocusTrapProps) {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isActive, onEscape]);
+  }, [active, onDeactivate]);
 
   return (
     <div ref={containerRef} className="contents">

@@ -5,7 +5,7 @@ import { ShieldCheck, GraduationCap, Phone, CreditCard, AlertTriangle } from "lu
 import { motion } from 'framer-motion';
 import { DashboardCard } from '@/components/DashboardCard';
 import { ReportScamModal } from '@/components/ReportScamModal';
-import { submitScamReport } from '@/utils/firebase';
+import { submitScamReport } from '@/lib/firebase/firebase';
 import { transitions } from '@/utils/transitions';
 import { useAccessibility } from '@/context/AccessibilityContext';
 

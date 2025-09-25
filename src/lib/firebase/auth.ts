@@ -2,22 +2,24 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
+  PhoneAuthProvider,
   signInWithPopup,
+  signInWithCredential,
+  signInWithPhoneNumber as firebaseSignInWithPhone,
   signOut,
   onAuthStateChanged,
+  getAuth,
+  RecaptchaVerifier,
   type User,
+  type ConfirmationResult,
 } from 'firebase/auth';
 import {
-  getFirestore,
   doc,
   setDoc,
   getDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { app } from './firebase';
-
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+import { auth, db } from './firebase';
 const googleProvider = new GoogleAuthProvider();
 
 export interface UserProfile {
@@ -134,6 +136,38 @@ export async function updateUserPreferences(
 ): Promise<void> {
   const userRef = doc(db, 'users', uid);
   await setDoc(userRef, { preferences }, { merge: true });
+}
+
+// Phone number authentication step 1: Send verification code
+export async function signInWithPhoneNumber(
+  phoneNumber: string,
+  recaptchaVerifier: RecaptchaVerifier
+): Promise<ConfirmationResult> {
+  try {
+    return await firebaseSignInWithPhone(auth, phoneNumber, recaptchaVerifier);
+  } catch (error) {
+    console.error('Error sending verification code:', error);
+    throw error;
+  }
+}
+
+// Phone number authentication step 2: Verify code
+export async function verifyPhoneCode(
+  verificationId: string,
+  verificationCode: string
+): Promise<User> {
+  try {
+    const credential = PhoneAuthProvider.credential(
+      verificationId,
+      verificationCode
+    );
+    const { user } = await signInWithCredential(auth, credential);
+    await createUserProfile(user);
+    return user;
+  } catch (error) {
+    console.error('Error verifying phone code:', error);
+    throw error;
+  }
 }
 
 // Auth state observer

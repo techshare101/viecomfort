@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, X, AlertTriangle, Phone, Check, Loader2 } from 'lucide-react';
 import { transitions } from '@/utils/transitions';
-import { FocusTrap } from './FocusTrap';
 
 interface ReportScamModalProps {
   onClose: () => void;
@@ -18,6 +17,7 @@ export function ReportScamModal({ onClose, onSubmit }: ReportScamModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -45,6 +45,40 @@ export function ReportScamModal({ onClose, onSubmit }: ReportScamModalProps) {
       }
     }
   }, []);
+
+  // Focus trap and keyboard navigation
+  useEffect(() => {
+    const focusableElements = modalRef.current?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    
+    if (focusableElements?.length) {
+      (focusableElements[0] as HTMLElement).focus();
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !modalRef.current || !focusableElements?.length) return;
+
+      const firstElement = focusableElements[0] as HTMLElement;
+      const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const startRecording = () => {
     if (!recognition) {
@@ -85,16 +119,16 @@ export function ReportScamModal({ onClose, onSubmit }: ReportScamModalProps) {
   };
 
   return (
-    <FocusTrap isActive={true} onEscape={onClose}>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-      >
+    <motion.div
+      ref={modalRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
       <motion.div
         variants={transitions.variants.slideIn}
         initial="initial"
@@ -113,7 +147,7 @@ export function ReportScamModal({ onClose, onSubmit }: ReportScamModalProps) {
 
         {/* Header */}
         <div className="mb-6">
-          <h2 id="modal-title" className="text-2xl font-bold text-gray-900">{session.title}</h2>
+          <h2 id="modal-title" className="text-2xl font-bold text-gray-900">Report Suspicious Activity</h2>
           <p className="text-lg text-gray-600 mt-2">
             Help protect others by reporting suspicious activity
           </p>
@@ -281,6 +315,6 @@ export function ReportScamModal({ onClose, onSubmit }: ReportScamModalProps) {
           )}
         </AnimatePresence>
       </motion.div>
-    </FocusTrap>
+    </motion.div>
   );
 }
