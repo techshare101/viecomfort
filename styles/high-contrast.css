@@ -1,0 +1,107 @@
+/* High contrast mode styles */
+:root.high-contrast {
+  /* Core colors */
+  --color-text: #000000;
+  --color-background: #ffffff;
+  --color-primary: #0000ff;
+  --color-error: #ff0000;
+  --color-success: #008000;
+  
+  /* Override Tailwind colors */
+  --tw-text-opacity: 1 !important;
+  --tw-bg-opacity: 1 !important;
+  
+  /* Increase contrast ratios */
+  color: var(--color-text);
+  background-color: var(--color-background);
+}
+
+/* Text and backgrounds */
+.high-contrast {
+  /* Ensure text is always fully opaque */
+  & .text-gray-600 {
+    color: var(--color-text) !important;
+  }
+  
+  & .bg-gray-50 {
+    background-color: var(--color-background) !important;
+  }
+  
+  & .bg-white {
+    background-color: var(--color-background) !important;
+  }
+}
+
+/* Buttons and interactive elements */
+.high-contrast {
+  & button,
+  & [role="button"] {
+    border: 2px solid currentColor !important;
+  }
+  
+  & .bg-blue-600 {
+    background-color: var(--color-primary) !important;
+    color: var(--color-background) !important;
+  }
+  
+  & .text-blue-600 {
+    color: var(--color-primary) !important;
+  }
+  
+  /* Focus states */
+  & *:focus {
+    outline: 3px solid var(--color-primary) !important;
+    outline-offset: 2px !important;
+  }
+  
+  & *:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+  
+  & *:focus-visible {
+    outline: 3px solid var(--color-primary) !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* Form elements */
+.high-contrast {
+  & input {
+    border-color: var(--color-text) !important;
+    background-color: var(--color-background) !important;
+    color: var(--color-text) !important;
+  }
+  
+  & input::placeholder {
+    color: var(--color-text) !important;
+    opacity: 0.7 !important;
+  }
+  
+  & label {
+    color: var(--color-text) !important;
+  }
+}
+
+/* Error states */
+.high-contrast {
+  & .text-red-700 {
+    color: var(--color-error) !important;
+  }
+  
+  & .bg-red-50 {
+    background-color: var(--color-background) !important;
+    border: 2px solid var(--color-error) !important;
+  }
+}
+
+/* Success states */
+.high-contrast {
+  & .text-green-700 {
+    color: var(--color-success) !important;
+  }
+  
+  & .bg-green-50 {
+    background-color: var(--color-background) !important;
+    border: 2px solid var(--color-success) !important;
+  }
+}

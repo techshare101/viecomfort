@@ -1,0 +1,87 @@
+"use client";
+
+import { useState } from 'react';
+import { ShieldCheck, GraduationCap, Phone, CreditCard, AlertTriangle } from "lucide-react";
+import { motion } from 'framer-motion';
+import { DashboardCard } from '@/components/DashboardCard';
+import { ReportScamModal } from '@/components/ReportScamModal';
+import { submitScamReport } from '@/utils/firebase';
+import { transitions } from '@/utils/transitions';
+import { useAccessibility } from '@/context/AccessibilityContext';
+export default function Dashboard() {
+  const [showScamModal, setShowScamModal] = useState(false);
+  const { speak } = useAccessibility();
+
+  const handleScamReport = async (report: string) => {
+    try {
+      await submitScamReport({
+        userId: 'current-user-id',
+        description: report,
+        type: 'text',
+        status: 'pending',
+        notifyFamily: false,
+        requestFollowup: false,
+      });
+      speak('Thank you for reporting this scam. Our team will investigate.');
+      return true;
+    } catch (error) {
+      console.error('Error submitting report:', error);
+      return false;
+    }
+  };
+  return (
+    <main className="flex-1 p-10">
+      <h2 className="text-3xl font-semibold mb-6">👋 Welcome back</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Cyber Guardian */}
+        <div className="bg-white p-6 rounded-2xl shadow-md">
+          <div className="flex items-center space-x-3 mb-4">
+            <ShieldCheck className="text-green-600 w-6 h-6" />
+            <h3 className="text-xl font-bold">Cyber Guardian</h3>
+          </div>
+          <p className="text-gray-600 mb-3">Protection Status: <span className="text-green-600 font-semibold">Active</span></p>
+          <button className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+            Report a Scam
+          </button>
+        </div>
+
+        {/* Bootcamps */}
+        <div className="bg-white p-6 rounded-2xl shadow-md">
+          <div className="flex items-center space-x-3 mb-4">
+            <GraduationCap className="text-blue-600 w-6 h-6" />
+            <h3 className="text-xl font-bold">Learning Bootcamps</h3>
+          </div>
+          <ul className="space-y-2 text-gray-700">
+            <li>📅 Intro to Zoom – Tomorrow 3PM</li>
+            <li>📅 Email Safety – Friday 11AM</li>
+          </ul>
+        </div>
+
+        {/* Concierge */}
+        <div className="bg-white p-6 rounded-2xl shadow-md">
+          <div className="flex items-center space-x-3 mb-4">
+            <Phone className="text-pink-600 w-6 h-6" />
+            <h3 className="text-xl font-bold">Tech Concierge</h3>
+          </div>
+          <button className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+            Request a Call
+          </button>
+        </div>
+
+        {/* Subscription */}
+        <div className="bg-white p-6 rounded-2xl shadow-md">
+          <div className="flex items-center space-x-3 mb-4">
+            <CreditCard className="text-purple-600 w-6 h-6" />
+            <h3 className="text-xl font-bold">Subscription</h3>
+          </div>
+          <p className="text-gray-600">Current Plan: <span className="font-semibold">Plus</span></p>
+          <p className="text-gray-600 mb-3">Status: Active</p>
+          <button className="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600">
+            Upgrade Plan
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

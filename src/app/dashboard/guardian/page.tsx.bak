@@ -1,0 +1,195 @@
+"use client";
+
+import { useState } from 'react';
+import { ReportScamModal } from '@/components/ReportScamModal';
+import { ShieldCheck, AlertTriangle, Bell, Shield, CheckCircle, XCircle } from "lucide-react";
+import { VoiceInput } from '@/components/VoiceInput';
+import { ErrorDialog } from '@/components/ErrorDialog';
+import { transitions } from '@/utils/transitions';
+import { motion } from 'framer-motion';
+
+const securityAlerts = [
+  {
+    id: 1,
+    type: "warning",
+    title: "Suspicious Email Detected",
+    description: "An email claiming to be from your bank was blocked",
+    date: "Today, 10:30 AM",
+    action: "View Details",
+  },
+  {
+    id: 2,
+    type: "success",
+    title: "Password Change Successful",
+    description: "Your Facebook password was updated securely",
+    date: "Yesterday, 3:15 PM",
+    action: "Dismiss",
+  },
+];
+
+const securityChecks = [
+  {
+    id: 1,
+    title: "Password Security",
+    status: "success",
+    message: "All your passwords are strong and unique",
+  },
+  {
+    id: 2,
+    title: "Two-Factor Authentication",
+    status: "warning",
+    message: "Enable 2FA on your email account for extra security",
+  },
+  {
+    id: 3,
+    title: "Device Security",
+    status: "success",
+    message: "Your device's security is up to date",
+  },
+  {
+    id: 4,
+    title: "Privacy Settings",
+    status: "success",
+    message: "Your privacy settings are properly configured",
+  },
+];
+
+export default function Guardian() {
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [showError, setShowError] = useState(false);
+
+  const handleScamReport = async (report: string) => {
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      // In production, you would send this to your backend
+      console.log('Scam report submitted:', report);
+    } catch (error) {
+      throw new Error('Failed to submit report');
+    }
+  };
+  return (
+    <main className="flex-1 p-10">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center space-x-3 mb-4">
+          <ShieldCheck className="w-8 h-8 text-green-600" />
+          <h1 className="text-3xl font-semibold">Cyber Guardian</h1>
+        </div>
+        <p className="text-xl text-gray-600">
+          Your personal security dashboard and protection status
+        </p>
+      </div>
+
+      {/* Protection Status */}
+      <section className="mb-12">
+        <div className="bg-white rounded-2xl shadow-md p-8">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center space-x-3">
+              <Shield className="w-6 h-6 text-green-600" />
+              <h2 className="text-2xl font-semibold">Protection Status</h2>
+            </div>
+            <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full text-lg font-medium">
+              Active & Protected
+            </span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {securityChecks.map((check) => (
+              <div
+                key={check.id}
+                className="flex items-start space-x-3 p-4 rounded-xl bg-gray-50"
+              >
+                {check.status === "success" ? (
+                  <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-6 h-6 text-yellow-500 flex-shrink-0" />
+                )}
+                <div>
+                  <h3 className="text-lg font-medium mb-1">{check.title}</h3>
+                  <p className="text-gray-600">{check.message}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Recent Alerts */}
+      <section className="mb-12">
+        <h2 className="text-2xl font-semibold mb-6">🔔 Recent Alerts</h2>
+        <div className="space-y-4">
+          {securityAlerts.map((alert) => (
+            <div
+              key={alert.id}
+              className="bg-white rounded-2xl shadow-md p-6"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-start space-x-3">
+                  {alert.type === "warning" ? (
+                    <AlertTriangle className="w-6 h-6 text-yellow-500 flex-shrink-0" />
+                  ) : (
+                    <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                  )}
+                  <div>
+                    <h3 className="text-xl font-semibold mb-1">{alert.title}</h3>
+                    <p className="text-gray-600 mb-2">{alert.description}</p>
+                    <p className="text-gray-500 text-sm">{alert.date}</p>
+                  </div>
+                </div>
+                <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors text-lg">
+                  {alert.action}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Report a Scam Card */}
+      <section className="mb-12">
+        <motion.div
+          initial="initial"
+          animate="animate"
+          variants={transitions.variants.slideIn}
+          className="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-shadow"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-semibold mb-2">🚨 Report a Scam</h2>
+              <p className="text-lg text-gray-600">
+                Help protect others by reporting suspicious activity
+              </p>
+            </div>
+            <button
+              onClick={() => setShowReportModal(true)}
+              className="bg-red-600 text-white px-6 py-3 rounded-xl hover:bg-red-700 transition-colors text-lg flex items-center space-x-2"
+            >
+              <AlertTriangle className="w-6 h-6" />
+              <span>Report Now</span>
+            </button>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Quick Actions */}
+      <section>
+        <h2 className="text-2xl font-semibold mb-6">⚡ Quick Actions</h2>
+        <div className="grid md:grid-cols-2 gap-6">
+          <button className="bg-blue-600 text-white p-6 rounded-2xl hover:bg-blue-700 transition-colors flex items-center justify-center space-x-3 text-xl">
+            <Shield className="w-6 h-6" />
+            <span>Security Checkup</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Report Scam Modal */}
+      {showReportModal && (
+        <ReportScamModal
+          onClose={() => setShowReportModal(false)}
+          onSubmit={handleScamReport}
+        />
+      )}
+    </main>
+  );
+}

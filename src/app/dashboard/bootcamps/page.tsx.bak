@@ -1,0 +1,172 @@
+"use client";
+
+import { useState, useRef } from 'react';
+import {
+  SkipLink,
+  LiveRegion,
+  AccessibleCard,
+  AccessibleDialog,
+  speak,
+  handleKeyboardNavigation,
+  generateId,
+} from '@/components/accessibility';
+import { motion } from 'framer-motion';
+import { GraduationCap, Calendar, PlayCircle, Clock, CheckCircle } from "lucide-react";
+import { JoinSessionModal } from '@/components/JoinSessionModal';
+import { transitions } from '@/utils/transitions';
+
+const upcomingBootcamps = [
+  {
+    id: 1,
+    title: "Intro to Zoom Meetings",
+    date: "Tomorrow, 3:00 PM",
+    duration: "45 minutes",
+    instructor: "Sarah Johnson",
+    level: "Beginner",
+    description: "Learn the basics of joining and hosting Zoom meetings with confidence.",
+  },
+  {
+    id: 2,
+    title: "Email Safety Essentials",
+    date: "Friday, 11:00 AM",
+    duration: "60 minutes",
+    instructor: "Michael Chen",
+    level: "Beginner",
+    description: "Protect yourself from email scams and learn safe email practices.",
+  },
+  {
+    id: 3,
+    title: "Smartphone Photography",
+    date: "Next Tuesday, 2:00 PM",
+    duration: "45 minutes",
+    instructor: "Emily Rodriguez",
+    level: "Beginner",
+    description: "Take better photos with your smartphone and share them with family.",
+  },
+];
+
+const completedBootcamps = [
+  {
+    id: 4,
+    title: "Password Security 101",
+    completedDate: "Last Week",
+    instructor: "David Wilson",
+  },
+  {
+    id: 5,
+    title: "Social Media Basics",
+    completedDate: "2 Weeks ago",
+    instructor: "Lisa Thompson",
+  },
+];
+
+export default function Bootcamps() {
+  const [selectedSession, setSelectedSession] = useState<typeof upcomingBootcamps[0] | null>(null);
+  
+  const handleJoinSession = async () => {
+    // In production, this would connect to your video platform
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    window.open('https://zoom.us/join', '_blank');
+  };
+  return (
+    <main className="flex-1 p-10">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center space-x-3 mb-4">
+          <GraduationCap className="w-8 h-8 text-blue-600" />
+          <h1 className="text-3xl font-semibold">Learning Bootcamps</h1>
+        </div>
+        <p className="text-xl text-gray-600">
+          Join our live sessions to learn essential digital skills
+        </p>
+      </div>
+
+      {/* Upcoming Bootcamps */}
+      <section className="mb-12">
+        <h2 className="text-2xl font-semibold mb-6">📅 Upcoming Sessions</h2>
+        <div className="grid gap-6">
+          {upcomingBootcamps.map((bootcamp) => (
+            <div
+              key={bootcamp.id}
+              className="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-shadow"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div className="mb-4 lg:mb-0">
+                  <h3 className="text-xl font-semibold mb-2">{bootcamp.title}</h3>
+                  <p className="text-gray-600 mb-3">{bootcamp.description}</p>
+                  <div className="flex flex-wrap gap-4 text-gray-600">
+                    <div className="flex items-center">
+                      <Calendar className="w-5 h-5 mr-2" />
+                      {bootcamp.date}
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="w-5 h-5 mr-2" />
+                      {bootcamp.duration}
+                    </div>
+                    <div className="flex items-center">
+                      <GraduationCap className="w-5 h-5 mr-2" />
+                      Instructor: {bootcamp.instructor}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => setSelectedSession(bootcamp)}
+                    className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors text-lg flex items-center"
+                  >
+                    <Calendar className="w-5 h-5 mr-2" />
+                    Join Session
+                  </button>
+                  <button className="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 transition-colors text-lg flex items-center">
+                    <PlayCircle className="w-5 h-5 mr-2" />
+                    Preview
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Completed Bootcamps */}
+      <section>
+        <h2 className="text-2xl font-semibold mb-6">✅ Completed Sessions</h2>
+        <div className="bg-white rounded-2xl shadow-md p-6">
+          <div className="divide-y divide-gray-100">
+            {completedBootcamps.map((bootcamp) => (
+              <div key={bootcamp.id} className="py-4 first:pt-0 last:pb-0">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center space-x-2">
+                      <CheckCircle className="w-5 h-5 text-green-500" />
+                      <h3 className="text-lg font-medium">{bootcamp.title}</h3>
+                    </div>
+                    <p className="text-gray-600 mt-1">
+                      Completed {bootcamp.completedDate} • {bootcamp.instructor}
+                    </p>
+                  </div>
+                  <button className="text-blue-600 hover:text-blue-700 text-lg">
+                    Review Materials
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Join Session Modal */}
+      {selectedSession && (
+        <JoinSessionModal
+          session={{
+            title: selectedSession.title,
+            date: selectedSession.date,
+            instructor: selectedSession.instructor,
+          }}
+          onClose={() => setSelectedSession(null)}
+          onJoin={handleJoinSession}
+        />
+      )}
+    </main>
+  );
+}
