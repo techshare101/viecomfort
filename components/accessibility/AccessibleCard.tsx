@@ -67,6 +67,7 @@ export function AccessibleCard({
       onKeyDown={onKeyDown}
       tabIndex={0}
       role="region"
+      suppressHydrationWarning
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">

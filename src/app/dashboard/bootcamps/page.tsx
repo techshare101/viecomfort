@@ -117,7 +117,7 @@ export default function Bootcamps() {
               {upcomingBootcamps.map((bootcamp) => (
                 <AccessibleCard
                   key={bootcamp.id}
-                  id={generateId(`bootcamp-${bootcamp.id}`)}
+                  id={`bootcamp-${bootcamp.id}-title`}
                   title={bootcamp.title}
                   description={bootcamp.description}
                   icon={GraduationCap}
@@ -195,7 +195,7 @@ export default function Bootcamps() {
           {/* Enrollment Dialog */}
           {showEnrollDialog && selectedBootcamp && (
             <AccessibleDialog
-              id={generateId('enroll-dialog')}
+              id="enroll-dialog"
               title={`Enroll in ${selectedBootcamp.title}`}
               isOpen={showEnrollDialog}
               onClose={() => {
